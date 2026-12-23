@@ -1,4 +1,4 @@
-# Yapay Sinir Ağı (C++ / Win32)
+# Yapay Sinir Ağı
 
 Hazır bir yapay zekâ kütüphanesi kullanmadan, sıfırdan C++ ile yazılmış tam bağlantılı yapay sinir ağı ve Windows arayüzü.
 Fareyle düzleme nokta eklenir, ağ eğitilir, karar bölgeleri ve hata grafiği ekranda görülür.
