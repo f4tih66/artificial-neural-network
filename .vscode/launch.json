@@ -1,0 +1,25 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Çalıştır (Visual Studio / MSVC)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/YSA.exe",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Derle (Debug)",
+            "console": "internalConsole"
+        },
+        {
+            "name": "Çalıştır (MinGW g++ / gdb)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/YSA.exe",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Derle (MinGW g++ Debug)",
+            "MIMode": "gdb",
+            "miDebuggerPath": "gdb.exe",
+            "externalConsole": false
+        }
+    ]
+}

@@ -1,0 +1,7 @@
+{
+    "files.encoding": "utf8",
+    "code-runner.executorMap": {
+        "cpp": "cd \"$workspaceRoot\"; cmd /c .\\run.bat"
+    },
+    "code-runner.runInTerminal": true
+}

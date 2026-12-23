@@ -1,0 +1,55 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Derle",
+            "type": "shell",
+            "command": "cmd",
+            "args": ["/c", ".\\build.bat"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": ["$msCompile", "$gcc"]
+        },
+        {
+            "label": "Derle ve Çalıştır",
+            "type": "shell",
+            "command": "cmd",
+            "args": ["/c", ".\\run.bat"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": "test",
+            "problemMatcher": ["$msCompile", "$gcc"]
+        },
+        {
+            "label": "Derle (Debug)",
+            "type": "shell",
+            "command": "cmd",
+            "args": ["/c", ".\\build.bat", "debug"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": ["$msCompile", "$gcc"]
+        },
+        {
+            "label": "Derle (MinGW g++ Debug)",
+            "type": "shell",
+            "command": "cmd",
+            "args": ["/c", ".\\build.bat", "debug", "gcc"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "Derle (MinGW g++ zorla)",
+            "type": "shell",
+            "command": "cmd",
+            "args": ["/c", ".\\build.bat", "gcc"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "Derle (MSVC zorla)",
+            "type": "shell",
+            "command": "cmd",
+            "args": ["/c", ".\\build.bat", "msvc"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": "$msCompile"
+        }
+    ]
+}
