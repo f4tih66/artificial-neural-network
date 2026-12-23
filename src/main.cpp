@@ -203,10 +203,16 @@ static void updateSampleCount() {
     SetWindowTextW(hSampleCount, s.c_str());
 }
 
-// "10 10" gibi yazılan gizli katman nöron sayılarını okur
+// "10 10" gibi yazılan gizli katman nöron sayılarını okur ("10,10" ve "10-10" da olur)
 static std::vector<int> parseHidden() {
     std::vector<int> h;
-    std::wstringstream ss(getText(hHidden));
+    std::wstring metin = getText(hHidden);
+    for (size_t i = 0; i < metin.size(); i++) {
+        if (metin[i] == L',' || metin[i] == L';' || metin[i] == L'-') {
+            metin[i] = L' ';
+        }
+    }
+    std::wstringstream ss(metin);
     std::wstring tok;
     while (ss >> tok) {
         try {
@@ -301,7 +307,7 @@ static bool prepareTrainingSet() {
     }
     if (!regresyon) {
         for (int i = 0; i < n; i++) {
-            if (ornekler[i].label >= sinifSayisi) {
+            if (ornekler[i].label < 0 || ornekler[i].label >= sinifSayisi) {
                 MessageBoxW(hMain, L"Sınıf sayısından büyük etiketli örnek var.\nSınıf sayısını artırın veya noktaları temizleyin.", L"Uyarı", MB_ICONWARNING);
                 return false;
             }
@@ -620,12 +626,20 @@ static void updateTrainingStatus(const wchar_t* state) {
     setStatus(s);
 }
 
+// Eğitim sürerken ağın yapısını değiştiren seçimleri kilitler
+static void lockControls(bool kilitli) {
+    EnableWindow(hMode, !kilitli);
+    EnableWindow(hAct, !kilitli);
+    EnableWindow(hClassCount, !kilitli && !regresyon);
+}
+
 static void stopTraining(const wchar_t* why) {
     if (!training) {
         return;
     }
     training = false;
     KillTimer(hMain, ID_TIMER);
+    lockControls(false);
     if (regresyon) {
         curveValid = true;
     } else {
@@ -662,6 +676,7 @@ static void startTraining() {
         chartSeries.push_back(s);
     }
     training = true;
+    lockControls(true);
     lastRegionRender = 0;
     SetTimer(hMain, ID_TIMER, 10, nullptr);
     updateTrainingStatus(L"Eğitim sürüyor...");
@@ -672,7 +687,7 @@ static void trainingTick() {
     ULONGLONG t0 = GetTickCount64();
     std::vector<float>& data = chartSeries[0].data;
     while (GetTickCount64() - t0 < 30) {
-        float e = Train_Epoch(ag, egitimGiris.data(), egitimHedef.data(), (int)ornekler.size(), regresyon, ogrenme_katsayisi, momentum);
+        float e = Train_Epoch(ag, egitimGiris.data(), egitimHedef.data(), (int)egitimHedef.size(), regresyon, ogrenme_katsayisi, momentum);
         epok++;
         data.push_back(e);
         if (!std::isfinite(e)) {
@@ -725,7 +740,7 @@ static void compareMomentum() {
         Series s;
         s.color = colors[k];
         int epokSayisi = 0;
-        float* hatalar = train_fcn(ag, egitimGiris.data(), egitimHedef.data(), (int)ornekler.size(), regresyon,
+        float* hatalar = train_fcn(ag, egitimGiris.data(), egitimHedef.data(), (int)egitimHedef.size(), regresyon,
                                    ogrenme_katsayisi, alfalar[k], min_hata, maks_epok, epokSayisi);
         s.data.assign(hatalar, hatalar + epokSayisi);
         if (std::isfinite(hatalar[epokSayisi - 1]) && hatalar[epokSayisi - 1] <= min_hata) {
@@ -829,16 +844,24 @@ static void loadSamples() {
         MessageBoxW(hMain, L"Dosya formatı hatalı.", L"Hata", MB_ICONERROR);
         return;
     }
-    ornekler.clear();
+    std::vector<Sample> okunan;
     float x1, x2;
     int lab;
     while (f >> x1 >> x2 >> lab) {
+        if (nc == 0) {
+            lab = 0;   // regresyonda etiket kullanılmaz
+        }
+        if (lab < 0 || lab > 8) {
+            MessageBoxW(hMain, L"Dosyada geçersiz sınıf etiketi var (0-8 olmalı).", L"Hata", MB_ICONERROR);
+            return;    // ekrandaki örnekler olduğu gibi kalır
+        }
         Sample p;
         p.x1 = x1;
         p.x2 = x2;
         p.label = lab;
-        ornekler.push_back(p);
+        okunan.push_back(p);
     }
+    ornekler = okunan;
     if (nc == 0) {
         ComboBox_SetCurSel(hMode, 1);
     } else {
@@ -891,6 +914,9 @@ static LRESULT CALLBACK CanvasProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_ERASEBKGND:
         return 1;
     case WM_LBUTTONDOWN: {
+        if (training) {
+            return 0;   // eğitim sürerken örnekler değiştirilemez
+        }
         readParams();
         int lab = regresyon ? 0 : ComboBox_GetCurSel(hLabel);
         if (!regresyon && lab >= sinifSayisi) {
@@ -907,6 +933,9 @@ static LRESULT CALLBACK CanvasProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         return 0;
     }
     case WM_RBUTTONDOWN: {
+        if (training) {
+            return 0;
+        }
         // tıklanan yere 15 pikselden yakın olan en yakın örneği sil
         float x = pxToX1(GET_X_LPARAM(lp));
         float y = pyToX2(GET_Y_LPARAM(lp));
@@ -1105,7 +1134,7 @@ static LRESULT CALLBACK MainProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         int code = HIWORD(wp);
         switch (id) {
         case ID_MODE:
-            if (code == CBN_SELCHANGE) {
+            if (code == CBN_SELCHANGE && !training) {
                 onModeChanged();
             }
             break;

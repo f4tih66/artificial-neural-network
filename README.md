@@ -1,4 +1,4 @@
-# Yapay Sinir Ağı
+# Artificial Neural Network (Yapay Sinir Ağı)
 
 Hazır bir yapay zekâ kütüphanesi kullanmadan, sıfırdan C++ ile yazılmış tam bağlantılı yapay sinir ağı ve Windows arayüzü.
 Fareyle düzleme nokta eklenir, ağ eğitilir, karar bölgeleri ve hata grafiği ekranda görülür.
@@ -30,10 +30,10 @@ Visual Studio'da klasörü açıp `CMakeLists.txt` ile, VS Code'da `F5` ile de �
 ## Kullanım
 
 1. **Veri Yükle** ile `ornek_veriler` klasöründen bir dosya seçin veya sol tıkla nokta ekleyin (sağ tık siler).
-2. Problem türünü ve gizli katmanları seçin. Nöron sayıları **boşlukla** yazılır: `10 10` iki gizli katmandır, boş bırakılırsa ağ tek katmanlı olur.
+2. Problem türünü ve gizli katmanları seçin. Nöron sayıları boşluk veya virgülle ayrılır: `10 10` iki gizli katmandır, boş bırakılırsa ağ tek katmanlı olur.
 3. **Ağı Kur**, ardından **Eğit** düğmesine basın.
 
-Eğitim sürerken nokta eklemeyin ve problem türünü değiştirmeyin; önce **Durdur** düğmesine basın.
+Eğitim sürerken noktalar ve ağ seçimleri kilitlidir; değiştirmek için önce **Durdur** düğmesine basın.
 
 ## Örnek sonuçlar
 
@@ -46,7 +46,7 @@ Eğitim sürerken nokta eklemeyin ve problem türünü değiştirmeyin; önce **
 | Sinüs regresyonu | `2_2_sinus_regresyon.txt` | 1-12-12-1 | 0.02 | 0 | 3000 epok, hata 0.0051 |
 | Momentum | `2_1_xor_2sinif.txt` | 2-10-10-1 | 0.02 | 0 → 0.8 | 473 → 106 epok (4.46 kat hızlı) |
 
-Başlangıç ağırlıkları rastgele olduğu için epok sayıları her çalıştırmada değişir. Doğruluklar eğitim verisi üzerindedir; ayrı bir test kümesi kullanılmamıştır.
+Başlangıç ağırlıkları rastgele olduğu için epok sayıları her çalıştırmada değişir. Çok katmanlı 4 sınıf deneyi bazı başlangıçlarda hedef hataya ulaşamayabilir. Doğruluklar eğitim verisi üzerindedir; ayrı bir test kümesi kullanılmamıştır.
 
 ![Çok katmanlı ağ ile regresyon](ekran_goruntuleri/cok_katman_regresyon.png)
 
